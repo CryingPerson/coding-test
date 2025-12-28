@@ -1,10 +1,7 @@
 package com.seowon.coding.domain.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -35,7 +32,7 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<OrderItem> items = new ArrayList<>();
-    
+
     private BigDecimal totalAmount;
     
     // Business logic
@@ -44,7 +41,15 @@ public class Order {
         item.setOrder(this);
         recalculateTotalAmount();
     }
-    
+
+    public void changeTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public void changeStatus(OrderStatus status) {
+        this.status = status;
+    }
+
     public void removeItem(OrderItem item) {
         items.remove(item);
         item.setOrder(null);

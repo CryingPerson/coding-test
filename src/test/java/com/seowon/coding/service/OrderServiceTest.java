@@ -117,7 +117,7 @@ class OrderServiceTest {
         when(orderRepository.existsById(1L)).thenReturn(true);
         when(orderRepository.save(any(Order.class))).thenReturn(order1);
 
-        Order updated = orderService.updateOrder(1L, order1);
+        Order updated = orderRepository.updateOrder(1L, order1);
 
         assertNotNull(updated);
         assertEquals("John Doe", updated.getCustomerName());
@@ -130,7 +130,7 @@ class OrderServiceTest {
         when(orderRepository.existsById(1L)).thenReturn(true);
         doNothing().when(orderRepository).deleteById(1L);
 
-        orderService.deleteOrder(1L);
+        orderRepository.deleteOrder(1L);
 
         verify(orderRepository, times(1)).existsById(1L);
         verify(orderRepository, times(1)).deleteById(1L);

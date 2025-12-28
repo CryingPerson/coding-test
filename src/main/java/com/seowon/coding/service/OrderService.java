@@ -36,27 +36,37 @@ public class OrderService {
     public Optional<Order> getOrderById(Long id) {
         return orderRepository.findById(id);
     }
-    
-
-    public Order updateOrder(Long id, Order order) {
-        if (!orderRepository.existsById(id)) {
-            throw new RuntimeException("Order not found with id: " + id);
-        }
-        order.setId(id);
-        return orderRepository.save(order);
-    }
-    
-    public void deleteOrder(Long id) {
-        if (!orderRepository.existsById(id)) {
-            throw new RuntimeException("Order not found with id: " + id);
-        }
-        orderRepository.deleteById(id);
-    }
-
-
 
     public Order placeOrder(String customerName, String customerEmail, List<Long> productIds, List<Integer> quantities) {
         // TODO #3: 구현 항목
+
+        Order newOrder = Order.builder()
+                .customerName(customerName)
+                .customerEmail(customerEmail)
+                .orderDate(LocalDateTime.now())
+                .status(Order.OrderStatus.PENDING)
+                .build();
+
+
+
+        List<Product> prodcut = productRepository.findAllById(productIds);
+
+        if (prodcut.isEmpty()) {
+            throw new IllegalArgumentException("Not Exist");
+        }
+
+        for (int i = 0; i < prodcut.size(); i++) {
+            Product product = prodcut.get(i);
+            int qualltiy = quantities.get(i);
+
+            OrderItem item = OrderItem.builder()
+                    .product(product)
+                    .quantity(qualltiy)
+                    .build();
+            newOrder.addItem(item);
+
+            product.decreaseStock(qualltiy);
+        }
         // * 주어진 고객 정보로 새 Order를 생성
         // * 지정된 Product를 주문에 추가
         // * order 의 상태를 PENDING 으로 변경
@@ -64,7 +74,7 @@ public class OrderService {
         // * order 를 저장
         // * 각 Product 의 재고를 수정
         // * placeOrder 메소드의 시그니처는 변경하지 않은 채 구현하세요.
-        return null;
+        return orderRepository.save(newOrder);
     }
 
     /**
@@ -122,8 +132,8 @@ public class OrderService {
         BigDecimal shipping = subtotal.compareTo(new BigDecimal("100.00")) >= 0 ? BigDecimal.ZERO : new BigDecimal("5.00");
         BigDecimal discount = (couponCode != null && couponCode.startsWith("SALE")) ? new BigDecimal("10.00") : BigDecimal.ZERO;
 
-        order.setTotalAmount(subtotal.add(shipping).subtract(discount));
-        order.setStatus(Order.OrderStatus.PROCESSING);
+        order.changeTotalAmount(subtotal.add(shipping).subtract(discount));
+        order.changeStatus(Order.OrderStatus.PROCESSING);
         return orderRepository.save(order);
     }
 

@@ -1,6 +1,9 @@
 package com.seowon.coding.controller;
 
 import com.seowon.coding.domain.model.Order;
+import com.seowon.coding.domain.repository.OrderRepository;
+import com.seowon.coding.dto.request.OrderRequest;
+import com.seowon.coding.dto.request.ProductRequest;
 import com.seowon.coding.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +18,7 @@ import java.util.List;
 public class OrderController {
     
     private final OrderService orderService;
+    private final OrderRepository orderRepository;
     
     @GetMapping
     public ResponseEntity<List<Order>> getAllOrders() {
@@ -31,7 +35,7 @@ public class OrderController {
     @PutMapping("/{id}")
     public ResponseEntity<Order> updateOrder(@PathVariable Long id, @RequestBody Order order) {
         try {
-            Order updatedOrder = orderService.updateOrder(id, order);
+            Order updatedOrder = orderRepository.updateOrder(id, order);
             return ResponseEntity.ok(updatedOrder);
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
@@ -41,13 +45,25 @@ public class OrderController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOrder(@PathVariable Long id) {
         try {
-            orderService.deleteOrder(id);
+            orderRepository.deleteOrder(id);
             return ResponseEntity.noContent().build();
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }
     }
-    
+
+    @PostMapping
+    public ResponseEntity<Void> createOrder(@RequestBody OrderRequest dto){
+        List<Long> productIds = dto.getProducts().stream()
+                .map(ProductRequest::getProductId).toList();
+
+        List<Integer> quantities = dto.getProducts().stream()
+                .map(ProductRequest::getQuantity).toList();
+
+        orderService.placeOrder(dto.getCustomerName(), dto.getCustomerEmail(), productIds, quantities);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
     /**
      * TODO #2: 주문을 생성하는 API 구현
      * 구현목록:

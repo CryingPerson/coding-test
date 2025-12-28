@@ -15,4 +15,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByStatus(Order.OrderStatus status);
     
     List<Order> findByOrderDateBetween(LocalDateTime start, LocalDateTime end);
+
+    void deleteOrder(Long id);
+
+    Order updateOrder(Long id, Order order);
 }
